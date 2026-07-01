@@ -1,0 +1,320 @@
+# dailybrief — sample configuration
+# Copy to config.yaml and fill in your values.
+#
+# Credentials use ${VAR_NAME} placeholders resolved at runtime from:
+#   1. Environment variables (highest priority)
+#   2. The file named by 'secrets_file' below
+# See secrets.yaml.sample for the secrets file format.
+
+secrets_file: ~/.config/dailybrief/secrets.yaml
+
+# ── Plugin run order ──────────────────────────────────────────────────────────
+# Controls which plugins run and in what order.
+# Set enabled: false to skip a plugin without deleting its config block.
+# Omit this section entirely to use the built-in default order.
+plugins:
+  - name: header_plugin
+  - name: weather_plugin
+  - name: astronomy_plugin
+  - name: moon_plugin
+    enabled: false            # alternative to astronomy moon_phase — uses wttr.in ASCII art
+  - name: rss_plugin
+  - name: caldav_plugin
+  - name: ics_plugin
+  - name: o365_plugin
+    enabled: false          # flip to true after setting up o365_sources below
+  - name: birthdays_plugin
+  - name: countdown_plugin
+  - name: daily_tasks_plugin
+  - name: include_files_plugin
+  - name: on_this_day_plugin
+  - name: word_of_the_day_plugin
+  - name: air_quality_plugin
+    enabled: false              # needs OWM API key
+  - name: sports_scores_plugin
+    enabled: false              # needs team IDs
+  - name: habit_tracker_plugin
+    enabled: false              # needs habits configured
+  - name: quote_of_the_day_plugin
+    enabled: false              # needs quotes file
+  - name: public_transit_plugin
+    enabled: false              # needs TransitLand API key + stop IDs
+  - name: crypto_prices_plugin
+    enabled: false              # needs coin list
+  - name: github_activity_plugin
+    enabled: false              # needs gh CLI authenticated
+  - name: random_fact_plugin
+  - name: stock_ticker_plugin
+    enabled: false              # needs symbol list
+  - name: pollen_plugin
+    enabled: false              # needs lat/lon
+  - name: bedtime_plugin
+    enabled: false              # enable once bedtime is configured below
+  - name: extralines_plugin
+
+
+# ── CalDAV sources (Nextcloud, iCloud, or any CalDAV server) ─────────────────
+# Set enabled: false on an individual source to exclude it without removing it.
+caldav_sources:
+  - name: Nextcloud
+    enabled: true
+    url: https://cloud.example.com/remote.php/dav
+    username: ${NEXTCLOUD_USER}
+    password: ${NEXTCLOUD_PASS}
+    fetch_events: true
+    fetch_todos: true
+    # next_agenda_days: 7   # optional: also show the next N days of upcoming events
+    # Optional: limit to specific calendar names. Omit to include all.
+    # calendars:
+    #   - personal
+    #   - tasks
+
+  - name: iCloud
+    enabled: false
+    url: https://caldav.icloud.com
+    username: ${ICLOUD_USER}
+    password: ${ICLOUD_PASS}        # App-specific password from appleid.apple.com
+    fetch_events: true
+    fetch_todos: true
+    # next_agenda_days: 7   # optional: also show the next N days of upcoming events
+
+
+# ── Read-only ICS calendar subscriptions ─────────────────────────────────────
+ics_sources:
+  - name: Team Calendar
+    enabled: true
+    url: https://calendar.google.com/calendar/ical/example%40group.calendar.google.com/public/basic.ics
+    # next_agenda_days: 7   # optional: also show the next N days of upcoming events
+
+  - name: Work Outlook
+    enabled: false
+    url: https://outlook.office365.com/owa/calendar/HASH@tenant.onmicrosoft.com/HASH/calendar.ics
+    # next_agenda_days: 7   # optional: also show the next N days of upcoming events
+
+
+# ── Office 365 / Exchange (Microsoft Graph API) ───────────────────────────────
+# Requires an Azure app registration:
+#   1. Go to portal.azure.com → Azure Active Directory → App registrations
+#   2. New registration (public client / native)
+#   3. Add delegated permissions: Calendars.Read  Tasks.ReadWrite  offline_access
+#   4. Copy the Application (client) ID and Directory (tenant) ID below
+# On first run you will be shown a device-code URL to log in; token is cached after.
+o365_sources:
+  - name: Work Exchange
+    enabled: false
+    client_id: ${O365_CLIENT_ID}
+    tenant_id: ${O365_TENANT_ID}    # or 'common' for personal accounts
+    token_cache: .o365_cache_work.json
+    fetch_events: true
+    fetch_todos: true
+    # next_agenda_days: 7   # optional: also show the next N days of upcoming events
+
+
+# ── Astronomy ────────────────────────────────────────────────────────────────
+astronomy:
+  latitude: 38.6270
+  longitude: -90.1994
+  timezone: America/Chicago   # IANA timezone name
+  # show: omit to use defaults (sunrise, sunset, day_length, moon_phase)
+  # Available fields: dawn, sunrise, noon, sunset, dusk, day_length, moon_phase
+  # show:
+  #   - sunrise
+  #   - sunset
+  #   - day_length
+  #   - moon_phase   # remove if using moon_plugin instead
+
+
+# ── RSS feeds ─────────────────────────────────────────────────────────────────
+rss:
+  max_items: 5          # default; overridable per feed
+  feeds:
+    - name: Ars Technica
+      url: https://feeds.arstechnica.com/arstechnica/index
+    - name: Local News
+      url: https://example.com/feed.rss
+      max_items: 3      # override for this feed only
+
+
+# ── Birthdays ─────────────────────────────────────────────────────────────────
+birthdays:
+  advance_days: 7       # warn this many days before the birthday
+  sources:
+    - name: Nextcloud Contacts
+      type: carddav
+      # Nextcloud URL format: {base}/remote.php/dav/addressbooks/users/{username}/{book}/
+      url: https://cloud.example.com/remote.php/dav/addressbooks/users/myuser/contacts/
+      username: ${NEXTCLOUD_USER}
+      password: ${NEXTCLOUD_PASS}
+
+    - name: iCloud Birthdays
+      type: caldav_calendar
+      url: https://caldav.icloud.com
+      username: ${ICLOUD_USER}
+      password: ${ICLOUD_PASS}
+      calendar: Birthdays   # display name of the calendar to search
+
+
+# ── Countdowns ────────────────────────────────────────────────────────────────
+countdowns:
+  max_days: 90          # optional: hide events further away than this
+  events:
+    - name: Conference
+      date: 2026-09-15
+    - name: Vacation
+      date: 2026-08-01
+
+
+# ── Daily recurring tasks ─────────────────────────────────────────────────────
+daily_tasks:
+  # push_to is optional. Remove it entirely to skip pushing tasks to a calendar.
+  push_to:
+    url: https://cloud.example.com/remote.php/dav
+    username: ${NEXTCLOUD_USER}
+    password: ${NEXTCLOUD_PASS}
+    calendar: tasks        # Calendar display name within that server (null = first found)
+  tasks:
+    - Shower
+    - Brush Teeth
+    - Make Bed
+
+
+# ── Weather ───────────────────────────────────────────────────────────────────
+weather:
+  location: 90210          # ZIP code or city name
+
+
+# ── On This Day ───────────────────────────────────────────────────────────────
+on_this_day:
+  max_items: 5
+  type: events          # events | births | deaths | holidays
+
+
+# ── Word of the Day ───────────────────────────────────────────────────────────
+word_of_the_day:
+  show_definition: true
+  max_chars: 500        # truncate definition to this many characters
+
+
+# ── Air Quality ───────────────────────────────────────────────────────────────
+# Requires a free API key from openweathermap.org → Account → API keys
+air_quality:
+  latitude:  38.6270
+  longitude: -90.1994
+  api_key:   ${OWM_API_KEY}
+  # show_components: false   # set true to list all individual pollutants
+
+
+# ── Sports Scores ─────────────────────────────────────────────────────────────
+# Find team IDs: thesportsdb.com/search_all_teams.php?t=Blues
+sports_scores:
+  max_per_team: 1
+  teams:
+    - name: Blues
+      id: 134865
+    - name: Cardinals
+      id: 134952
+
+
+# ── Habit Tracker ─────────────────────────────────────────────────────────────
+habit_tracker:
+  habits:
+    - Drink 8 glasses of water
+    - 30 minutes exercise
+    - Read 20 pages
+  # file: ~/habits.txt   # optional: one habit per line, merged with above
+
+
+# ── Quote of the Day ──────────────────────────────────────────────────────────
+quote_of_the_day:
+  file: ~/quotes.txt     # one quote per line
+  selection: daily       # daily (same quote all day, rotates over time) | random
+
+
+# ── Public Transit ────────────────────────────────────────────────────────────
+# Requires a free API key from transit.land (registration required).
+# Find stop onestop IDs at transit.land/stops or via the stops search API.
+public_transit:
+  api_key: ${TRANSITLAND_API_KEY}
+  max_departures: 3
+  stops:
+    - name: Olive & Hanley
+      onestop_id: s-dp3wm5yktd-olive~hanley
+    - name: Forest Park Station
+      onestop_id: s-dp3wk5-forestpark
+
+
+# ── Crypto Prices ────────────────────────────────────────────────────────────
+# No API key required.  Find coin IDs at coingecko.com.
+crypto_prices:
+  currency: usd
+  coins:
+    - id: bitcoin
+      symbol: BTC
+    - id: ethereum
+      symbol: ETH
+    - id: solana
+      symbol: SOL
+
+
+# ── GitHub Activity ───────────────────────────────────────────────────────────
+# Requires the GitHub CLI: cli.github.com — run 'gh auth login' to authenticate.
+github_activity:
+  show_my_prs:          true
+  show_review_requests: true
+  show_assigned_issues: false
+  max_items: 5
+
+
+# ── Random Fact ───────────────────────────────────────────────────────────────
+# No API key required.
+random_fact: {}
+
+
+# ── Stock Ticker ──────────────────────────────────────────────────────────────
+# Requires a free API key: finnhub.io → sign up → Dashboard → API Keys.
+# Free tier: 60 calls/minute.
+stock_ticker:
+  api_key: ${FINNHUB_API_KEY}
+  symbols:
+    - AAPL
+    - MSFT
+    - GOOG
+
+
+# ── Pollen ────────────────────────────────────────────────────────────────────
+# No API key required.  Uses Open-Meteo air quality API.
+# Available types: alder_pollen, birch_pollen, grass_pollen,
+#                  mugwort_pollen, olive_pollen, ragweed_pollen
+pollen:
+  latitude:  38.6270
+  longitude: -90.1994
+  timezone:  America/Chicago
+  # types:              # omit to show all non-zero types
+  #   - grass_pollen
+  #   - ragweed_pollen
+
+
+# ── Included plaintext files ─────────────────────────────────────────────────
+# include_files:
+#   files:
+#     - path: ~/notes/today.txt
+#       heading: Today's Notes     # optional label; omit to append content as-is
+#     - path: ~/projects/todo.txt
+#       heading: Project TODOs
+
+
+# ── Bedtime ───────────────────────────────────────────────────────────────────
+# Suggests a bedtime by working backward from your first event of the day.
+# Queries ics_sources and caldav_sources automatically.
+bedtime:
+  sleep_hours: 8              # hours of sleep desired
+  prep_minutes: 60            # minutes needed to get ready
+  # default_wake_time: "07:00"  # fallback if no events are scheduled
+
+
+# ── Notes / extra blank lines at the end ─────────────────────────────────────
+extra_lines:
+  count: 10
+
+
+# output_dir: ~/dailybriefs   # Where to save briefs; omit for a temp directory

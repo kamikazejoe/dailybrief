@@ -1,0 +1,277 @@
+# dailybrief configuration
+#
+# Credentials are kept out of this file using ${VAR_NAME} placeholders.
+# Resolution order: environment variable → secrets_file (below).
+
+secrets_file: ~/.config/dailybrief/secrets.yaml
+
+
+# ── Plugin run order ──────────────────────────────────────────────────────────
+plugins:
+  - name: header_plugin
+  - name: weather_plugin
+  - name: astronomy_plugin
+  - name: moon_plugin
+    enabled: true            # alternative to astronomy moon_phase — uses wttr.in ASCII art
+  - name: rss_plugin
+  - name: caldav_plugin
+  - name: ics_plugin
+  - name: o365_plugin
+    enabled: false
+  - name: birthdays_plugin
+  - name: countdown_plugin
+  - name: daily_tasks_plugin
+  - name: include_files_plugin
+  - name: on_this_day_plugin
+  - name: word_of_the_day_plugin
+  - name: air_quality_plugin
+    #enabled: false              # needs OWM API key
+  - name: sports_scores_plugin
+    #enabled: false              # needs team IDs
+  - name: habit_tracker_plugin
+    #enabled: false              # needs habits configured
+  - name: quote_of_the_day_plugin
+    #enabled: false              # needs quotes file
+  - name: public_transit_plugin
+    #enabled: false              # needs TransitLand API key + stop IDs
+  - name: crypto_prices_plugin
+    #enabled: false              # needs coin list
+  - name: github_activity_plugin
+    enabled: false              # needs gh CLI authenticated
+  - name: random_fact_plugin
+  - name: stock_ticker_plugin
+    enabled: false              # needs symbol list
+  - name: pollen_plugin
+    # enabled: false              # needs lat/lon
+  - name: bedtime_plugin
+    #enabled: false              # needs sleep_hours and prep_minutes configured
+  - name: extralines_plugin
+
+
+# ── CalDAV sources ────────────────────────────────────────────────────────────
+caldav_sources:
+  - name: Nextcloud
+    enabled: true
+    url: https://webdav.secretlair.org/remote.php/dav
+    username: ${NEXTCLOUD_USER}
+    password: ${NEXTCLOUD_PASS}
+    fetch_events: true
+    fetch_todos: true
+    calendars:
+      - Tasks
+
+  - name: iCloud
+    enabled: true
+    url: https://caldav.icloud.com
+    username: ${ICLOUD_USER}
+    password: ${ICLOUD_PASS}
+    fetch_events: true
+    fetch_todos: false
+
+
+# ── Read-only ICS calendar subscriptions ─────────────────────────────────────
+ics_sources:
+  - name: Arch Reactor
+    enabled: true
+    url: https://calendar.google.com/calendar/ical/archreactor.org_35u4kfplq0l9n5291ckr3uei9k%40group.calendar.google.com/public/basic.ics
+
+
+# ── Office 365 / Exchange (Microsoft Graph API) ───────────────────────────────
+# o365_sources:
+#   - name: WashU O365
+#     enabled: true
+#     client_id: ${O365_CLIENT_ID}
+#     tenant_id: ${O365_TENANT_ID}
+#     token_cache: .o365_cache_washu.json
+#     fetch_events: true
+#     fetch_todos: true
+
+
+# ── Astronomy ────────────────────────────────────────────────────────────────
+astronomy:
+  latitude: 38.6270
+  longitude: -90.1994
+  timezone: America/Chicago
+  # show: omit for defaults (sunrise, sunset, day_length, moon_phase)
+  show:
+    - dawn
+    - sunrise
+    - noon
+    - sunset
+    - dusk
+    - day_length
+    - moon_phase   # remove this if using moon_plugin instead
+
+
+# ── RSS feeds ─────────────────────────────────────────────────────────────────
+rss:
+  max_items: 5
+  feeds:
+    - name: Ars Technica
+      url: https://feeds.arstechnica.com/arstechnica/index
+    - name: Hackaday
+      url: https://hackaday.com/blog/feed/
+
+
+# ── Birthdays ─────────────────────────────────────────────────────────────────
+birthdays:
+  advance_days: 14
+  sources:
+    - name: Nextcloud Contacts
+      type: carddav
+      # Nextcloud address book URL: {base}/remote.php/dav/addressbooks/users/{username}/{book}/
+      url: https://webdav.secretlair.org/remote.php/dav/addressbooks/users/${NEXTCLOUD_USER}/contacts/
+      username: ${NEXTCLOUD_USER}
+      password: ${NEXTCLOUD_PASS}
+
+    - name: iCloud Birthdays
+      type: caldav_calendar
+      url: https://caldav.icloud.com
+      username: ${ICLOUD_USER}
+      password: ${ICLOUD_PASS}
+      calendar: Birthdays
+
+
+# ── Countdowns ────────────────────────────────────────────────────────────────
+countdowns:
+  max_days: 365     # hide events further out than this
+  events:           # add events like: {name: Vacation, date: 2026-08-01}
+    - name: Las Vegas Trip
+      date: 2026-08-01
+
+# ── Daily recurring tasks ─────────────────────────────────────────────────────
+daily_tasks:
+  push_to:
+    url: https://webdav.secretlair.org/remote.php/dav
+    username: ${NEXTCLOUD_USER}
+    password: ${NEXTCLOUD_PASS}
+    calendar: Tasks
+  tasks:
+    - task1
+    - task2
+    - task3
+
+
+# ── Weather ───────────────────────────────────────────────────────────────────
+weather:
+  location: 62208
+
+
+# ── On This Day ───────────────────────────────────────────────────────────────
+on_this_day:
+  max_items: 5
+  type: events          # events | births | deaths | holidays
+
+
+# ── Word of the Day ───────────────────────────────────────────────────────────
+word_of_the_day:
+  show_definition: true
+  max_chars: 500
+
+
+# ── Air Quality ───────────────────────────────────────────────────────────────
+air_quality:
+   latitude: 38.6270
+   longitude: -90.1994
+   api_key: ${OWM_API_KEY}    # free at openweathermap.org
+
+
+# ── Sports Scores ─────────────────────────────────────────────────────────────
+sports_scores:
+   max_per_team: 1
+   teams:
+     - name: Blues
+       id: 134865             # find IDs at thesportsdb.com
+     - name: Cardinals
+       id: 134952
+
+
+# ── Habit Tracker ─────────────────────────────────────────────────────────────
+habit_tracker:
+   habits:
+     - Drink 8 glasses of water
+     - 30 minutes exercise
+     - Read 20 pages
+
+
+# ── Quote of the Day ──────────────────────────────────────────────────────────
+quote_of_the_day:
+   file: ~/quotes.txt         # one quote per line
+   selection: daily           # daily (rotates) | random
+
+
+# ── Public Transit ────────────────────────────────────────────────────────────
+public_transit:
+   api_key: ${TRANSITLAND_API_KEY}   # free at transit.land
+   max_departures: 3
+   stops:
+    - name: Olive & Hanley
+      onestop_id: s-dp3wm5yktd-olive~hanley
+    - name: Forest Park Station
+      onestop_id: s-dp3wk5-forestpark
+
+# ── Crypto Prices ────────────────────────────────────────────────────────────
+crypto_prices:
+   currency: usd
+   coins:
+     - id: bitcoin
+       symbol: BTC
+     - id: ethereum
+       symbol: ETH
+     - id: solana
+       symbol: SOL
+
+
+# ── GitHub Activity ───────────────────────────────────────────────────────────
+# github_activity:
+#   show_my_prs: true
+#   show_review_requests: true
+#   show_assigned_issues: false
+#   max_items: 5
+
+
+# ── Random Fact ───────────────────────────────────────────────────────────────
+random_fact: {}
+
+
+# ── Stock Ticker ──────────────────────────────────────────────────────────────
+stock_ticker:
+   api_key: ${FINNHUB_API_KEY}   # free at finnhub.io → Dashboard → API Keys
+   symbols:
+     - AAPL
+     - MSFT
+     - GOOG
+
+
+# ── Pollen ────────────────────────────────────────────────────────────────────
+pollen:
+   latitude: 38.6270
+   longitude: -90.1994
+   timezone: America/Chicago
+   types:            # omit to show all non-zero types
+     - grass_pollen
+     - ragweed_pollen
+
+
+# ── Included plaintext files ─────────────────────────────────────────────────
+# include_files:
+#   files:
+#     - path: ~/notes/today.txt
+#       heading: Today's Notes
+#     - path: ~/projects/todo.txt
+#       heading: Project TODOs
+
+# ── Bedtime ───────────────────────────────────────────────────────────────────
+# Suggests a bedtime by working backward from your first event of the day.
+# Queries ics_sources and caldav_sources automatically.
+bedtime:
+  sleep_hours: 8              # hours of sleep desired
+  prep_minutes: 60            # minutes needed to get ready
+  # default_wake_time: "07:00"  # fallback if no events are scheduled
+
+# ── Notes / extra blank lines ─────────────────────────────────────────────────
+extra_lines:
+  count: 10
+
+
+# output_dir: ~/dailybriefs
