@@ -1,7 +1,5 @@
 import datetime as dt
 
-DIVIDER = '=' * 60
-
 
 def run(config):
     today = dt.date.today()
@@ -12,7 +10,6 @@ def run(config):
     year      = today.strftime('%Y')
 
     return (
-        f"Daily Briefing for {today} — {weekday}, {full_date}\n"
+        f"Daily Briefing for {today} — {weekday}, {full_date} | "
         f"Week {week_num}, Day {day_num} of {year}\n"
-        f"{DIVIDER}\n"
     )
