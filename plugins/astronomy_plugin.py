@@ -28,8 +28,6 @@ try:
 except ImportError as e:
     raise ImportError(f'Install with: pip install astral — {e}')
 
-DIVIDER = '=' * 60
-
 _PHASES = [
     (0.5,  'New Moon'),
     (6.5,  'Waxing Crescent'),
@@ -99,47 +97,47 @@ def run(config):
     if 'dawn' in show:
         t = _fmt('dawn')
         if t:
-            lines.append(f'Dawn:       {t}')
+            lines.append(f'- **Dawn:** {t}')
 
     if 'sunrise' in show:
         try:
-            lines.append(f'Sunrise:    {s["sunrise"].strftime("%H:%M")}')
+            lines.append(f'- **Sunrise:** {s["sunrise"].strftime("%H:%M")}')
         except Exception as e:
             print(f'  [astronomy] sunrise formatting failed: {e}')
 
     if 'noon' in show:
         t = _fmt('noon')
         if t:
-            lines.append(f'Solar noon: {t}')
+            lines.append(f'- **Solar noon:** {t}')
 
     if 'sunset' in show:
         try:
-            lines.append(f'Sunset:     {s["sunset"].strftime("%H:%M")}')
+            lines.append(f'- **Sunset:** {s["sunset"].strftime("%H:%M")}')
         except Exception as e:
             print(f'  [astronomy] sunset formatting failed: {e}')
 
     if 'dusk' in show:
         t = _fmt('dusk')
         if t:
-            lines.append(f'Dusk:       {t}')
+            lines.append(f'- **Dusk:** {t}')
 
     if 'day_length' in show:
         try:
             length = s['sunset'] - s['sunrise']
             hours, rem = divmod(int(length.total_seconds()), 3600)
             minutes = rem // 60
-            lines.append(f'Day length: {hours}h {minutes:02d}m')
+            lines.append(f'- **Day length:** {hours}h {minutes:02d}m')
         except Exception as e:
             print(f'  [astronomy] day length calculation failed: {e}')
 
     if 'moon_phase' in show:
         try:
             phase = moon_phase(today)
-            lines.append(f'Moon:       {_phase_name(phase)}')
+            lines.append(f'- **Moon:** {_phase_name(phase)}')
         except Exception as e:
             print(f'  [astronomy] moon phase calculation failed: {e}')
 
     if not lines:
         return None
 
-    return f'\n{DIVIDER}\nASTRONOMY\n{DIVIDER}\n' + '\n'.join(lines) + '\n'
+    return f'\nAstronomy\n---------\n\n' + '\n'.join(lines) + '\n'

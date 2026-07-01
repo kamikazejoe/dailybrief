@@ -21,9 +21,6 @@ try:
 except ImportError as e:
     raise ImportError(f'Install with: pip install feedparser — {e}')
 
-DIVIDER = '=' * 60
-
-
 def _fetch(name, url, max_items):
     try:
         parsed = feedparser.parse(url)
@@ -57,10 +54,10 @@ def run(config):
         print(f'Fetching RSS: {name}')
         entries = _fetch(name, feed['url'], feed.get('max_items', global_max))
         if entries:
-            lines = [f'  • {e.get("title", "Untitled")}' for e in entries]
-            blocks.append(f'[{name}]\n' + '\n'.join(lines))
+            lines = [f'- {e.get("title", "Untitled")}' for e in entries]
+            blocks.append(f'### {name} ###\n\n' + '\n'.join(lines))
 
     if not blocks:
         return None
 
-    return f'\n{DIVIDER}\nNEWS\n{DIVIDER}\n' + '\n\n'.join(blocks) + '\n'
+    return f'\nNews\n----\n\n' + '\n\n'.join(blocks) + '\n'

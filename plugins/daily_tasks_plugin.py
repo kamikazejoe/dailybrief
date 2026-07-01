@@ -20,8 +20,6 @@ Config keys used:
 import datetime as dt
 import uuid
 
-DIVIDER = '=' * 60
-
 
 def _supported_components(calendar):
     try:
@@ -151,9 +149,9 @@ def run(config):
         print(f'Pushing daily tasks to {push_cfg["url"]} / {cal_name or "(first calendar)"}')
         _push_to_caldav(tasks, push_cfg, cal_name)
 
-    lines = [f'[ ] {task}' for task in tasks]
+    lines = [f'- [ ] {task}' for task in tasks]
     return (
-        f'\n{DIVIDER}\nDAILY TASKS\n{DIVIDER}\n'
+        f'\nDaily Tasks\n-----------\n\n'
         + '\n'.join(lines)
         + '\n'
     )

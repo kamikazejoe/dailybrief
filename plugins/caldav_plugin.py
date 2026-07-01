@@ -13,9 +13,6 @@ try:
 except ImportError as e:
     raise ImportError(f'Install with: pip install caldav icalendar — {e}')
 
-DIVIDER = '=' * 60
-
-
 # ── helpers ───────────────────────────────────────────────────────────────────
 
 def _unpack_dt(val):
@@ -243,37 +240,37 @@ def run(config):
         if src_events:
             grouped = {}
             for time_str, summary, label in sorted(src_events):
-                grouped.setdefault(label, []).append(f'[ ] {time_str}  {summary}')
+                grouped.setdefault(label, []).append(f'- [ ] {time_str}  {summary}')
             for label, lines in grouped.items():
-                event_blocks.append(f'[{label}]\n' + '\n'.join(lines))
+                event_blocks.append(f'### {label} ###\n\n' + '\n'.join(lines))
 
         if src_tasks:
             grouped = {}
             for summary, label in src_tasks:
-                grouped.setdefault(label, []).append(f'[ ] {summary}')
+                grouped.setdefault(label, []).append(f'- [ ] {summary}')
             for label, lines in grouped.items():
-                task_blocks.append(f'[{label}]\n' + '\n'.join(lines))
+                task_blocks.append(f'### {label} ###\n\n' + '\n'.join(lines))
 
         if src_upcoming:
             grouped = {}
             for date, time_str, summary, label in sorted(src_upcoming):
                 date_str = date.strftime('%a %b %d')
-                grouped.setdefault(label, []).append(f'{date_str}  {time_str}  {summary}')
+                grouped.setdefault(label, []).append(f'- {date_str}  {time_str}  {summary}')
             for label, lines in grouped.items():
-                upcoming_blocks.append(f'[{label}]\n' + '\n'.join(lines))
+                upcoming_blocks.append(f'### {label} ###\n\n' + '\n'.join(lines))
 
     output = ''
 
     if event_blocks:
-        output += f'\n{DIVIDER}\nCALENDAR EVENTS\n{DIVIDER}\n'
+        output += f'\nCalendar Events\n---------------\n\n'
         output += '\n\n'.join(event_blocks) + '\n'
 
     if task_blocks:
-        output += f'\n{DIVIDER}\nTASKS\n{DIVIDER}\n'
+        output += f'\nTasks\n-----\n\n'
         output += '\n\n'.join(task_blocks) + '\n'
 
     if upcoming_blocks:
-        output += f'\n{DIVIDER}\nUPCOMING EVENTS\n{DIVIDER}\n'
+        output += f'\nUpcoming Events\n---------------\n\n'
         output += '\n\n'.join(upcoming_blocks) + '\n'
 
     return output if output else None

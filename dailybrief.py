@@ -158,7 +158,7 @@ def resolve_output_path(config, override=None):
         os.makedirs(output_dir, exist_ok=True)
     else:
         output_dir = tempfile.mkdtemp()
-    filename = f"brief_{datetime.date.today().isoformat()}.txt"
+    filename = f"brief_{datetime.date.today().isoformat()}.md"
     return os.path.join(output_dir, filename)
 
 

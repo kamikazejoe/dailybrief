@@ -18,7 +18,6 @@ Config:
 
 import requests
 
-DIVIDER  = '=' * 60
 BASE_URL = 'https://transit.land/api/v2/rest'
 
 
@@ -53,7 +52,7 @@ def _fmt_departure(dep):
     )
     time_str = raw_time[:16].replace('T', ' ')
 
-    parts = [f'  {route}']
+    parts = [f'- {route}']
     if headsign:
         parts.append(f'→ {headsign}')
     if time_str:
@@ -77,7 +76,7 @@ def run(config):
         return None
 
     max_dep = int(cfg.get('max_departures', 3))
-    lines   = []
+    blocks  = []
 
     for stop in stops:
         stop_name = stop.get('name', stop.get('onestop_id', '?'))
@@ -90,15 +89,14 @@ def run(config):
         if not deps:
             continue
 
-        lines.append(f'[{stop_name}]')
-        for dep in deps[:max_dep]:
-            lines.append(_fmt_departure(dep))
+        lines = [_fmt_departure(dep) for dep in deps[:max_dep]]
+        blocks.append(f'### {stop_name} ###\n\n' + '\n'.join(lines))
 
-    if not lines:
+    if not blocks:
         return None
 
     return (
-        f'\n{DIVIDER}\nPUBLIC TRANSIT\n{DIVIDER}\n'
-        + '\n'.join(lines)
+        f'\nPublic Transit\n--------------\n\n'
+        + '\n\n'.join(blocks)
         + '\n'
     )

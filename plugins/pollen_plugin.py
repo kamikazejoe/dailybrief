@@ -19,7 +19,6 @@ Config:
 import datetime as dt
 import requests
 
-DIVIDER   = '=' * 60
 API_URL   = 'https://air-quality-api.open-meteo.com/v1/air-quality'
 
 _ALL_TYPES = (
@@ -99,13 +98,13 @@ def run(config):
         label        = _LABELS.get(ptype, ptype)
         lvl          = _level(peak)
         if peak > 0 or cfg.get('show_zero', False):
-            lines.append(f'  {label:<10} {lvl}  ({peak:.0f} grains/m³)')
+            lines.append(f'- {label}: {lvl} ({peak:.0f} grains/m³)')
 
     if not lines:
-        lines = ['  No significant pollen detected today.']
+        lines = ['No significant pollen detected today.']
 
     return (
-        f'\n{DIVIDER}\nPOLLEN\n{DIVIDER}\n'
+        f'\nPollen\n------\n\n'
         + '\n'.join(lines)
         + '\n'
     )

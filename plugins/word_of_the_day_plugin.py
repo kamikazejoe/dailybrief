@@ -15,7 +15,6 @@ import re
 
 import feedparser
 
-DIVIDER  = '=' * 60
 RSS_URL  = 'https://wordsmith.org/awad/rss1.xml'
 
 
@@ -49,7 +48,7 @@ def run(config):
     if not word:
         return None
 
-    lines = [word]
+    lines = [f'**{word}**']
 
     if cfg.get('show_definition', True) and summary:
         max_chars = int(cfg.get('max_chars', 500))
@@ -58,7 +57,7 @@ def run(config):
         lines.append(summary)
 
     return (
-        f'\n{DIVIDER}\nWORD OF THE DAY\n{DIVIDER}\n'
-        + '\n'.join(lines)
+        f'\nWord of the Day\n---------------\n\n'
+        + '\n\n'.join(lines)
         + '\n'
     )

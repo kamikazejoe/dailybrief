@@ -247,6 +247,8 @@ public_transit:
 # No API key required.  Find coin IDs at coingecko.com.
 crypto_prices:
   currency: usd
+  # show_chart: true    # adds an ASCII sparkline per coin
+  # chart_days: 7       # lookback window for the chart
   coins:
     - id: bitcoin
       symbol: BTC
@@ -271,10 +273,10 @@ random_fact: {}
 
 
 # ── Stock Ticker ──────────────────────────────────────────────────────────────
-# Requires a free API key: finnhub.io → sign up → Dashboard → API Keys.
-# Free tier: 60 calls/minute.
+# No API key required.
 stock_ticker:
-  api_key: ${FINNHUB_API_KEY}
+  # show_chart: true    # adds an ASCII sparkline per symbol
+  # chart_days: 7       # lookback window for the chart
   symbols:
     - AAPL
     - MSFT

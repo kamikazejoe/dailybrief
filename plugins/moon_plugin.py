@@ -9,8 +9,6 @@ this plugin you may want to remove 'moon_phase' from astronomy.show.
 
 import requests
 
-DIVIDER = '=' * 60
-
 
 def run(config):
     try:
@@ -20,4 +18,4 @@ def run(config):
         print(f'  [moon] fetch failed: {e}')
         return None
 
-    return f'\n{DIVIDER}\nMOON PHASE\n{DIVIDER}\n{resp.text}\n'
+    return f'\nMoon Phase\n----------\n\n```\n{resp.text.rstrip()}\n```\n'

@@ -6,6 +6,8 @@ No API key required.
 Config:
   crypto_prices:
     currency: usd          # any CoinGecko supported vs_currency
+    show_chart: false      # optional: adds an ASCII sparkline per coin
+    chart_days: 7          # optional: lookback window for the chart (default 7)
     coins:
       - id: bitcoin        # CoinGecko coin ID (find at coingecko.com)
         symbol: BTC        # display label
@@ -17,8 +19,25 @@ Config:
 
 import requests
 
-DIVIDER  = '=' * 60
-BASE_URL = 'https://api.coingecko.com/api/v3/simple/price'
+from plugins._chart import sparkline
+
+BASE_URL       = 'https://api.coingecko.com/api/v3/simple/price'
+CHART_URL      = 'https://api.coingecko.com/api/v3/coins/{id}/market_chart'
+
+
+def _fetch_chart(coin_id, currency, days):
+    try:
+        resp = requests.get(
+            CHART_URL.format(id=coin_id),
+            params={'vs_currency': currency, 'days': days},
+            timeout=10,
+        )
+        resp.raise_for_status()
+        prices = [p for _, p in resp.json().get('prices', [])]
+        return sparkline(prices)
+    except Exception as e:
+        print(f'  [crypto_prices] chart fetch failed for {coin_id}: {e}')
+        return None
 
 
 def run(config):
@@ -26,8 +45,10 @@ def run(config):
     if not cfg:
         return None
 
-    coins    = cfg.get('coins', [])
-    currency = cfg.get('currency', 'usd').lower()
+    coins      = cfg.get('coins', [])
+    currency   = cfg.get('currency', 'usd').lower()
+    show_chart = cfg.get('show_chart', False)
+    chart_days = int(cfg.get('chart_days', 7))
 
     if not coins:
         print('  [crypto_prices] no coins configured')
@@ -70,13 +91,18 @@ def run(config):
             chg_str = f'  {arrow} {abs(chg):.2f}%'
         else:
             chg_str = ''
-        lines.append(f'  {symbol:<6} {currency.upper()} {price_str}{chg_str}')
+        lines.append(f'- {symbol} {currency.upper()} {price_str}{chg_str}')
+
+        if show_chart:
+            chart = _fetch_chart(coin_id, currency, chart_days)
+            if chart:
+                lines.append(f'  - `{chart}` ({chart_days}d)')
 
     if not lines:
         return None
 
     return (
-        f'\n{DIVIDER}\nCRYPTO PRICES\n{DIVIDER}\n'
+        f'\nCrypto Prices\n-------------\n\n'
         + '\n'.join(lines)
         + '\n'
     )

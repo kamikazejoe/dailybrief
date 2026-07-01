@@ -24,7 +24,6 @@ try:
 except ImportError as e:
     raise ImportError(f'Install with: pip install msal requests — {e}')
 
-DIVIDER  = '=' * 60
 GRAPH    = 'https://graph.microsoft.com/v1.0'
 SCOPES   = [
     'https://graph.microsoft.com/Calendars.Read',
@@ -164,7 +163,7 @@ def _fmt_event(event):
             time_str = parsed.astimezone().strftime('%H:%M')
         except Exception:
             time_str = raw[:5] if raw else '??:??'
-    return f'[ ] {time_str}  {event.get("subject", "Untitled")}'
+    return f'- [ ] {time_str}  {event.get("subject", "Untitled")}'
 
 
 def _fmt_event_dated(event):
@@ -217,24 +216,24 @@ def run(config):
                 future   = today + dt.timedelta(days=int(next_days))
                 for event in _get_events_range(name, token, tomorrow, future):
                     date, time_str, summary = _fmt_event_dated(event)
-                    upcoming_lines.append(f'{date.strftime("%a %b %d")}  {time_str}  {summary}')
+                    upcoming_lines.append(f'- {date.strftime("%a %b %d")}  {time_str}  {summary}')
 
         if source.get('fetch_todos', True):
             for title in _get_tasks(name, token):
-                task_lines.append(f'[ ] {title}')
+                task_lines.append(f'- [ ] {title}')
 
-        block = f'[{name}]'
+        block = f'### {name} ###'
         if event_lines:
-            block += '\nEvents:\n' + '\n'.join(event_lines)
+            block += '\n\nEvents:\n\n' + '\n'.join(event_lines)
         if task_lines:
-            block += '\nTasks:\n' + '\n'.join(task_lines)
+            block += '\n\nTasks:\n\n' + '\n'.join(task_lines)
         if upcoming_lines:
-            block += '\nUpcoming:\n' + '\n'.join(upcoming_lines)
+            block += '\n\nUpcoming:\n\n' + '\n'.join(upcoming_lines)
         if not event_lines and not task_lines and not upcoming_lines:
-            block += '\n(no events or tasks today)'
+            block += '\n\n(no events or tasks today)'
         blocks.append(block)
 
     if not blocks:
         return None
 
-    return f'\n{DIVIDER}\nO365 / EXCHANGE\n{DIVIDER}\n' + '\n\n'.join(blocks) + '\n'
+    return f'\nO365 / Exchange\n---------------\n\n' + '\n\n'.join(blocks) + '\n'

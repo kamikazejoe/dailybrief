@@ -13,8 +13,6 @@ Config:
 
 import requests
 
-DIVIDER = '=' * 60
-
 _AQI_LABELS = {
     1: 'Good',
     2: 'Fair',
@@ -89,16 +87,16 @@ def run(config):
     dominant  = _dominant(components)
     dom_str   = f', main: {dominant}' if dominant else ''
 
-    lines = [f'AQI: {aqi_label}{dom_str}']
+    lines = [f'- **AQI:** {aqi_label}{dom_str}']
 
     if cfg.get('show_components'):
         for key, label in _COMPONENT_LABELS.items():
             val = components.get(key)
             if val is not None:
-                lines.append(f'  {label}: {val} µg/m³')
+                lines.append(f'- {label}: {val} µg/m³')
 
     return (
-        f'\n{DIVIDER}\nAIR QUALITY\n{DIVIDER}\n'
+        f'\nAir Quality\n-----------\n\n'
         + '\n'.join(lines)
         + '\n'
     )

@@ -14,8 +14,6 @@ import datetime as dt
 import os
 import random
 
-DIVIDER = '=' * 60
-
 
 def run(config):
     cfg = config.get('quote_of_the_day', {})
@@ -52,5 +50,5 @@ def run(config):
         quote = quotes[idx]
 
     return (
-        f'\n{DIVIDER}\nQUOTE OF THE DAY\n{DIVIDER}\n{quote}\n'
+        f'\nQuote of the Day\n----------------\n\n> {quote}\n'
     )

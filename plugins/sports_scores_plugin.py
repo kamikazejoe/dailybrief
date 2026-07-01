@@ -17,7 +17,6 @@ Config:
 
 import requests
 
-DIVIDER  = '=' * 60
 BASE_URL = 'https://www.thesportsdb.com/api/v1/json/3'
 
 
@@ -47,8 +46,8 @@ def _fmt_event(event):
 
     if hs is not None and as_ is not None:
         score = f'{hs}–{as_}'
-        return f'  {date}  {home} {score} {away}'
-    return f'  {date}  {home} vs {away} (scheduled)'
+        return f'- {date}  {home} {score} {away}'
+    return f'- {date}  {home} vs {away} (scheduled)'
 
 
 def run(config):
@@ -62,7 +61,7 @@ def run(config):
         return None
 
     max_per_team = int(cfg.get('max_per_team', 1))
-    lines        = []
+    blocks       = []
 
     for team in teams:
         team_name = team.get('name', '?')
@@ -75,15 +74,14 @@ def run(config):
         if not events:
             continue
 
-        lines.append(f'[{team_name}]')
-        for ev in events:
-            lines.append(_fmt_event(ev))
+        lines = [_fmt_event(ev) for ev in events]
+        blocks.append(f'### {team_name} ###\n\n' + '\n'.join(lines))
 
-    if not lines:
+    if not blocks:
         return None
 
     return (
-        f'\n{DIVIDER}\nSPORTS SCORES\n{DIVIDER}\n'
-        + '\n'.join(lines)
+        f'\nSports Scores\n-------------\n\n'
+        + '\n\n'.join(blocks)
         + '\n'
     )

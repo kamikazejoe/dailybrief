@@ -13,9 +13,6 @@ try:
 except ImportError as e:
     raise ImportError(f'Install with: pip install requests icalendar — {e}')
 
-DIVIDER = '=' * 60
-
-
 def _unpack_dt(val):
     if isinstance(val, dt.datetime):
         try:
@@ -101,20 +98,20 @@ def run(config):
             continue
         events = _events_today(name, text)
         if events:
-            lines = [f'[ ] {t}  {s}' for t, s in events]
-            blocks.append(f'[{name}]\n' + '\n'.join(lines))
+            lines = [f'- [ ] {t}  {s}' for t, s in events]
+            blocks.append(f'### {name} ###\n\n' + '\n'.join(lines))
         if next_days:
             tomorrow = today + dt.timedelta(days=1)
             future   = today + dt.timedelta(days=int(next_days))
             upcoming = _events_date_range(name, text, tomorrow, future)
             if upcoming:
-                lines = [f'{d.strftime("%a %b %d")}  {t}  {s}' for d, t, s in upcoming]
-                upcoming_blocks.append(f'[{name}]\n' + '\n'.join(lines))
+                lines = [f'- {d.strftime("%a %b %d")}  {t}  {s}' for d, t, s in upcoming]
+                upcoming_blocks.append(f'### {name} ###\n\n' + '\n'.join(lines))
 
     output = ''
     if blocks:
-        output += f'\n{DIVIDER}\nICS CALENDAR EVENTS\n{DIVIDER}\n' + '\n\n'.join(blocks) + '\n'
+        output += f'\nICS Calendar Events\n-------------------\n\n' + '\n\n'.join(blocks) + '\n'
     if upcoming_blocks:
-        output += f'\n{DIVIDER}\nICS UPCOMING EVENTS\n{DIVIDER}\n' + '\n\n'.join(upcoming_blocks) + '\n'
+        output += f'\nICS Upcoming Events\n-------------------\n\n' + '\n\n'.join(upcoming_blocks) + '\n'
 
     return output if output else None

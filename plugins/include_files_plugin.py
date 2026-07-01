@@ -16,8 +16,6 @@ Config:
 
 import os
 
-DIVIDER = '=' * 60
-
 
 def run(config):
     cfg = config.get('include_files', {})
@@ -56,15 +54,15 @@ def run(config):
             continue
 
         if heading:
-            blocks.append(f'[{heading}]\n{content}')
+            blocks.append(f'### {heading} ###\n\n```\n{content}\n```')
         else:
-            blocks.append(content)
+            blocks.append(f'```\n{content}\n```')
 
     if not blocks:
         return None
 
     return (
-        f'\n{DIVIDER}\nINCLUDED FILES\n{DIVIDER}\n'
+        f'\nIncluded Files\n--------------\n\n'
         + '\n\n'.join(blocks)
         + '\n'
     )

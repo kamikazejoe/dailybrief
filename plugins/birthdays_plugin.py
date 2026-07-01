@@ -35,8 +35,6 @@ Config:
 import datetime as dt
 import xml.etree.ElementTree as ET
 
-DIVIDER = '=' * 60
-
 _CARDDAV_NS = {
     'D': 'DAV:',
     'C': 'urn:ietf:params:xml:ns:carddav',
@@ -297,14 +295,14 @@ def run(config):
     lines = []
     for days, label in upcoming:
         if days == 0:
-            lines.append(f'*** TODAY: {label} ***')
+            lines.append(f'- **TODAY: {label}**')
         elif days == 1:
-            lines.append(f'  Tomorrow: {label}')
+            lines.append(f'- Tomorrow: {label}')
         else:
-            lines.append(f'  In {days:2d} days: {label}')
+            lines.append(f'- In {days} days: {label}')
 
     return (
-        f'\n{DIVIDER}\nUPCOMING BIRTHDAYS\n{DIVIDER}\n'
+        f'\nUpcoming Birthdays\n------------------\n\n'
         + '\n'.join(lines)
         + '\n'
     )

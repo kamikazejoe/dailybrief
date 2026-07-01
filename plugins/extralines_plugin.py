@@ -1,4 +1,3 @@
-DIVIDER = '=' * 60
 LINE_WIDTH = 60
 
 
@@ -8,5 +7,5 @@ def run(config):
     if not n:
         return None
 
-    blank = ('[ ] ' + '_' * (LINE_WIDTH - 4) + '\n') * n
-    return f'\n{DIVIDER}\nNOTES\n{DIVIDER}\n{blank}'
+    blank = ('- [ ] ' + '_' * (LINE_WIDTH - 4) + '\n') * n
+    return f'\nNotes\n-----\n\n{blank}'

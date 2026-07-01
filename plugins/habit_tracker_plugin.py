@@ -15,8 +15,6 @@ Config:
 
 import os
 
-DIVIDER = '=' * 60
-
 
 def run(config):
     cfg = config.get('habit_tracker', {})
@@ -40,10 +38,10 @@ def run(config):
         print('  [habit_tracker] no habits configured')
         return None
 
-    lines = [f'[ ] {h}' for h in habits]
+    lines = [f'- [ ] {h}' for h in habits]
 
     return (
-        f'\n{DIVIDER}\nHABIT TRACKER\n{DIVIDER}\n'
+        f'\nHabit Tracker\n-------------\n\n'
         + '\n'.join(lines)
         + '\n'
     )

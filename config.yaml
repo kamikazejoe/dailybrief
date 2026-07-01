@@ -40,7 +40,7 @@ plugins:
     enabled: false              # needs gh CLI authenticated
   - name: random_fact_plugin
   - name: stock_ticker_plugin
-    enabled: false              # needs symbol list
+    # enabled: false              # needs symbol list
   - name: pollen_plugin
     # enabled: false              # needs lat/lon
   - name: bedtime_plugin
@@ -213,6 +213,8 @@ public_transit:
 # ── Crypto Prices ────────────────────────────────────────────────────────────
 crypto_prices:
    currency: usd
+   show_chart: true          # adds an ASCII sparkline per coin
+   chart_days: 7             # lookback window for the chart
    coins:
      - id: bitcoin
        symbol: BTC
@@ -236,7 +238,8 @@ random_fact: {}
 
 # ── Stock Ticker ──────────────────────────────────────────────────────────────
 stock_ticker:
-   api_key: ${FINNHUB_API_KEY}   # free at finnhub.io → Dashboard → API Keys
+   show_chart: true             # adds an ASCII sparkline per symbol
+   chart_days: 7                # lookback window for the chart
    symbols:
      - AAPL
      - MSFT

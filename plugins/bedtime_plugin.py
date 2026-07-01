@@ -15,8 +15,6 @@ If no timed events are found and no default_wake_time is set, returns nothing.
 
 import datetime as dt
 
-DIVIDER = '=' * 60
-
 
 def _first_timed_event_ics(config):
     sources = config.get('ics_sources', [])
@@ -128,8 +126,8 @@ def run(config):
             dt.datetime.combine(dt.date.today(), event_time)
             - dt.timedelta(minutes=prep_minutes)
         )
-        first_line = f'First event:   {event_time.strftime("%H:%M")}  {event_name}'
-        prep_line  = f'Prep time:     {prep_minutes} min  →  wake by {wake_dt.strftime("%I:%M %p").lstrip("0")}'
+        first_line = f'- **First event:** {event_time.strftime("%H:%M")}  {event_name}'
+        prep_line  = f'- **Prep time:** {prep_minutes} min → wake by {wake_dt.strftime("%I:%M %p").lstrip("0")}'
     elif default_wake:
         try:
             wake_time = dt.datetime.strptime(default_wake, '%H:%M').time()
@@ -137,7 +135,7 @@ def run(config):
             print(f'  [bedtime] invalid default_wake_time: {default_wake!r}')
             return None
         wake_dt    = dt.datetime.combine(dt.date.today(), wake_time)
-        first_line = f'Wake time:     {wake_dt.strftime("%I:%M %p").lstrip("0")}  (no events scheduled)'
+        first_line = f'- **Wake time:** {wake_dt.strftime("%I:%M %p").lstrip("0")}  (no events scheduled)'
         prep_line  = None
     else:
         return None
@@ -148,8 +146,7 @@ def run(config):
     lines = [first_line]
     if prep_line:
         lines.append(prep_line)
-    lines.append(f'Sleep goal:    {sleep_hours} hrs')
-    lines.append('')
-    lines.append(f'Suggested bedtime:  {bedtime_str}')
+    lines.append(f'- **Sleep goal:** {sleep_hours} hrs')
+    lines.append(f'- **Suggested bedtime:** {bedtime_str}')
 
-    return f'\n{DIVIDER}\nBEDTIME\n{DIVIDER}\n' + '\n'.join(lines) + '\n'
+    return f'\nBedtime\n-------\n\n' + '\n'.join(lines) + '\n'

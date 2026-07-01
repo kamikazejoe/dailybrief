@@ -10,7 +10,6 @@ Config:
 
 import requests
 
-DIVIDER = '=' * 60
 API_URL = 'https://uselessfacts.jsph.pl/api/v2/facts/random'
 
 
@@ -30,4 +29,4 @@ def run(config):
     if not fact:
         return None
 
-    return f'\n{DIVIDER}\nRANDOM FACT\n{DIVIDER}\n{fact}\n'
+    return f'\nRandom Fact\n-----------\n\n{fact}\n'

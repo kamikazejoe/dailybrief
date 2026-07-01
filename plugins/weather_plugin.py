@@ -1,7 +1,5 @@
 import requests
 
-DIVIDER = '=' * 60
-
 
 def run(config):
     cfg = config.get('weather', {})
@@ -17,4 +15,4 @@ def run(config):
         print(f'  Weather fetch failed: {e}')
         return None
 
-    return f'\n{DIVIDER}\nWEATHER\n{DIVIDER}\n{resp.text}\n'
+    return f'\nWeather\n-------\n\n```\n{resp.text.rstrip()}\n```\n'

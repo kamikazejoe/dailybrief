@@ -1,12 +1,13 @@
 """
-Stock ticker plugin — shows current price and daily change via Finnhub.
+Stock ticker plugin — shows current price, daily change, and an optional
+ASCII sparkline, all via Yahoo Finance's public (unofficial) chart endpoint.
 
-Requires a free API key: finnhub.io → sign up → Dashboard → API Keys.
-Free tier: 60 API calls/minute — more than enough for a daily brief.
+No API key required.
 
 Config:
   stock_ticker:
-    api_key: ${FINNHUB_API_KEY}
+    show_chart: false      # optional: adds an ASCII sparkline per symbol
+    chart_days: 7          # optional: lookback window for the chart (default 7)
     symbols:
       - AAPL
       - MSFT
@@ -15,23 +16,32 @@ Config:
 
 import requests
 
-DIVIDER  = '=' * 60
-BASE_URL = 'https://finnhub.io/api/v1/quote'
+from plugins._chart import sparkline
+
+CHART_URL = 'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}'
+HEADERS   = {'User-Agent': 'Mozilla/5.0'}
 
 
-def _fetch(symbol, api_key):
+def _fetch(symbol, days):
     try:
         resp = requests.get(
-            BASE_URL,
-            params={'symbol': symbol, 'token': api_key},
+            CHART_URL.format(symbol=symbol),
+            params={'range': f'{max(days, 5)}d', 'interval': '1d'},
+            headers=HEADERS,
             timeout=10,
         )
         resp.raise_for_status()
-        data = resp.json()
+        result = resp.json()['chart']['result'][0]
+        closes = [c for c in result['indicators']['quote'][0]['close'] if c is not None]
+        if len(closes) < 2:
+            return None
+        price      = result['meta'].get('regularMarketPrice', closes[-1])
+        prev_close = closes[-2]
         return {
             'symbol':     symbol,
-            'price':      data.get('c'),     # current price
-            'change_pct': data.get('dp'),    # percent change
+            'price':      price,
+            'change_pct': (price - prev_close) / prev_close * 100,
+            'closes':     closes,
         }
     except Exception as e:
         print(f'  [stock_ticker] {symbol} failed: {e}')
@@ -41,14 +51,8 @@ def _fetch(symbol, api_key):
 def _fmt(q):
     price   = q['price']
     chg_pct = q['change_pct']
-
-    price_str = f'{price:,.2f}'
-    if chg_pct is not None:
-        arrow = '▲' if chg_pct > 0 else '▼' if chg_pct < 0 else '–'
-        chg   = f'  {arrow} {abs(chg_pct):.2f}%'
-    else:
-        chg = ''
-    return f'  {q["symbol"]:<6} {price_str}{chg}'
+    arrow   = '▲' if chg_pct > 0 else '▼' if chg_pct < 0 else '–'
+    return f'- {q["symbol"]} {price:,.2f}  {arrow} {abs(chg_pct):.2f}%'
 
 
 def run(config):
@@ -56,27 +60,31 @@ def run(config):
     if not cfg:
         return None
 
-    api_key = cfg.get('api_key')
-    if not api_key:
-        print('  [stock_ticker] api_key required (free at finnhub.io)')
-        return None
+    symbols    = [str(s).upper() for s in cfg.get('symbols', [])]
+    show_chart = cfg.get('show_chart', False)
+    chart_days = int(cfg.get('chart_days', 7))
 
-    symbols = [str(s).upper() for s in cfg.get('symbols', [])]
     if not symbols:
         print('  [stock_ticker] no symbols configured')
         return None
 
     lines = []
     for symbol in symbols:
-        q = _fetch(symbol, api_key)
-        if q and q['price']:
-            lines.append(_fmt(q))
+        q = _fetch(symbol, chart_days)
+        if not q:
+            continue
+        lines.append(_fmt(q))
+
+        if show_chart:
+            chart = sparkline(q['closes'][-chart_days:])
+            if chart:
+                lines.append(f'  - `{chart}` ({chart_days}d)')
 
     if not lines:
         return None
 
     return (
-        f'\n{DIVIDER}\nSTOCK PRICES\n{DIVIDER}\n'
+        f'\nStock Prices\n------------\n\n'
         + '\n'.join(lines)
         + '\n'
     )

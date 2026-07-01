@@ -16,8 +16,6 @@ Config:
 
 import datetime as dt
 
-DIVIDER = '=' * 60
-
 
 def run(config):
     cfg = config.get('countdowns', {})
@@ -55,13 +53,13 @@ def run(config):
 
         date_str = target.strftime('%B %d, %Y')
         if days == 0:
-            lines.append(f'*** TODAY: {name}! ***')
+            lines.append(f'- **TODAY: {name}!**')
         elif days == 1:
-            lines.append(f'   1 day  until {name}  ({date_str})')
+            lines.append(f'- 1 day until {name} ({date_str})')
         else:
-            lines.append(f'{days:4d} days until {name}  ({date_str})')
+            lines.append(f'- {days} days until {name} ({date_str})')
 
     if not lines:
         return None
 
-    return f'\n{DIVIDER}\nCOUNTDOWNS\n{DIVIDER}\n' + '\n'.join(lines) + '\n'
+    return f'\nCountdowns\n----------\n\n' + '\n'.join(lines) + '\n'

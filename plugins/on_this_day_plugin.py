@@ -12,8 +12,6 @@ Config:
 import datetime as dt
 import requests
 
-DIVIDER = '=' * 60
-
 
 def run(config):
     cfg = config.get('on_this_day', {})
@@ -52,13 +50,13 @@ def run(config):
     for item in items[:max_items]:
         year = item.get('year', '?')
         text = item.get('text', '').strip()
-        lines.append(f'  {year}: {text}')
+        lines.append(f'- **{year}:** {text}')
 
     if not lines:
         return None
 
     return (
-        f'\n{DIVIDER}\nON THIS DAY\n{DIVIDER}\n'
+        f'\nOn This Day\n-----------\n\n'
         + '\n'.join(lines)
         + '\n'
     )

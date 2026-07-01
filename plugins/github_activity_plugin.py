@@ -15,8 +15,6 @@ Config:
 import json
 import subprocess
 
-DIVIDER = '=' * 60
-
 
 def _gh_api(endpoint):
     try:
@@ -47,7 +45,7 @@ def _fmt_item(item):
     repo   = _repo_name(item.get('repository_url', ''))
     number = item.get('number', '?')
     title  = item.get('title', '').strip()
-    return f'  #{number} {title}  [{repo}]'
+    return f'- #{number} {title}  [{repo}]'
 
 
 def _search(query, max_items, label):
@@ -72,25 +70,25 @@ def run(config):
         items = _search('author:@me+type:pr+state:open', max_items, 'my PRs')
         if items:
             lines = [_fmt_item(i) for i in items]
-            sections.append('My Open PRs:\n' + '\n'.join(lines))
+            sections.append('### My Open PRs ###\n\n' + '\n'.join(lines))
 
     if cfg.get('show_review_requests', True):
         items = _search('review-requested:@me+type:pr+state:open', max_items, 'review requests')
         if items:
             lines = [_fmt_item(i) for i in items]
-            sections.append('Review Requested:\n' + '\n'.join(lines))
+            sections.append('### Review Requested ###\n\n' + '\n'.join(lines))
 
     if cfg.get('show_assigned_issues', False):
         items = _search('assignee:@me+type:issue+state:open', max_items, 'assigned issues')
         if items:
             lines = [_fmt_item(i) for i in items]
-            sections.append('Assigned Issues:\n' + '\n'.join(lines))
+            sections.append('### Assigned Issues ###\n\n' + '\n'.join(lines))
 
     if not sections:
         return None
 
     return (
-        f'\n{DIVIDER}\nGITHUB ACTIVITY\n{DIVIDER}\n'
+        f'\nGitHub Activity\n---------------\n\n'
         + '\n\n'.join(sections)
         + '\n'
     )
