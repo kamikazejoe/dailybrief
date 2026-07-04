@@ -156,6 +156,25 @@ def run_plugins(config):
     return sections
 
 
+def run_delivery(config, path):
+    """
+    After the brief is written to disk, gives each plugin a chance to act on
+    the final document (e.g. print it, email it) via an optional
+    deliver(path, config) function. Plugins without one are skipped silently.
+    """
+    config = filter_disabled_sources(config)
+    for name, enabled in resolve_plugin_list(config):
+        if not enabled:
+            continue
+        plugin = load_plugin(name)
+        if plugin is None or not hasattr(plugin, 'deliver'):
+            continue
+        try:
+            plugin.deliver(path, config)
+        except Exception as e:
+            print(f'[{name}] error during delivery: {e}')
+
+
 # ── output ────────────────────────────────────────────────────────────────────
 
 def resolve_output_path(config, override=None):
@@ -182,6 +201,7 @@ def main():
     with open(path, 'w') as f:
         f.write('\n'.join(sections))
     print(f'\nBrief saved to: {path}')
+    run_delivery(config, path)
 
 
 def parse_args():

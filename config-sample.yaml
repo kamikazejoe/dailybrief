@@ -57,6 +57,10 @@ plugins:
   - name: bedtime_plugin
     enabled: false              # enable once bedtime is configured below
   - name: extralines_plugin
+  - name: print_plugin
+    enabled: false              # delivery only (no section) — needs a configured printer
+  - name: email_plugin
+    enabled: false              # delivery only (no section) — needs SMTP credentials
 
 
 # ── CalDAV sources (Nextcloud, iCloud, or any CalDAV server) ─────────────────
@@ -370,6 +374,35 @@ bedtime:
 # ── Notes / extra blank lines at the end ─────────────────────────────────────
 extra_lines:
   count: 10
+
+
+# ── Print ─────────────────────────────────────────────────────────────────────
+# Sends the finished brief to a printer. No section content — runs after the
+# file is written. 'cups' works on Linux and macOS (both ship CUPS); use
+# 'network' to print directly to a printer's raw socket (JetDirect, port 9100)
+# with no driver/queue setup.
+print:
+  method: cups           # cups | windows | network — omit to auto-detect by OS
+  printer: Office_Laser  # CUPS queue name, or Windows printer name; omit for system default
+  # host: 192.168.1.50   # method: network — printer IP
+  # port: 9100           # method: network — default JetDirect port
+
+
+# ── Email ─────────────────────────────────────────────────────────────────────
+# Emails the finished brief via SMTP. No section content — runs after the file
+# is written. Most providers (Gmail, etc.) require an app password, not your
+# account password, for 'password' below.
+email:
+  smtp_host: smtp.gmail.com
+  smtp_port: 587
+  use_tls: true
+  username: ${EMAIL_USERNAME}
+  password: ${EMAIL_PASSWORD}
+  from_addr: me@example.com
+  to_addrs:
+    - me@example.com
+  subject: "Daily Brief — {date}"
+  attach: false          # false: brief text as the email body; true: as a file attachment
 
 
 # output_dir: ~/dailybriefs   # Where to save briefs; omit for a temp directory
