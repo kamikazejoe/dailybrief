@@ -14,6 +14,10 @@ secrets_file: ~/.config/dailybrief/secrets.yaml
 # Omit this section entirely to use the built-in default order.
 plugins:
   - name: header_plugin
+  - name: home_assistant_plugin
+    enabled: false          # needs HA base_url + long-lived token; put early — its location
+                            # gate (if configured) can abort the whole brief before other
+                            # plugins run
   - name: weather_plugin
   - name: astronomy_plugin
   - name: moon_plugin
@@ -39,6 +43,8 @@ plugins:
     enabled: false              # needs quotes file
   - name: public_transit_plugin
     enabled: false              # needs TransitLand API key + stop IDs
+  - name: traffic_plugin
+    enabled: false              # needs TomTom API key + routes/bboxes
   - name: crypto_prices_plugin
     enabled: false              # needs coin list
   - name: github_activity_plugin
@@ -122,6 +128,36 @@ astronomy:
   #   - sunset
   #   - day_length
   #   - moon_phase   # remove if using moon_plugin instead
+
+
+# ── Home Assistant ────────────────────────────────────────────────────────────
+# Requires a long-lived access token: HA → profile → Security →
+# Long-Lived Access Tokens → Create Token.
+home_assistant:
+  base_url: http://homeassistant.local:8123
+  api_key: ${HA_TOKEN}
+
+  # Optional: abort the ENTIRE brief (no output file written at all) unless
+  # this location entity is in the required zone. Remove this block to just
+  # report sensors unconditionally.
+  location:
+    entity_id: person.joe        # a person or device_tracker entity
+    required_state: home         # zone slug/name the entity's state must equal
+    # skip_if_unavailable: true  # default; abort if the entity can't be read at all
+
+  history_hours: 24              # default lookback window for sensors with show_history: true
+
+  sensors:
+    - entity_id: sensor.living_room_temperature
+      name: Living Room Temp
+      unit: true
+      show_history: true          # adds an ASCII sparkline + min/max over history_hours
+      # history_hours: 12         # optional per-sensor override
+    - entity_id: binary_sensor.garage_door
+      name: Garage Door
+      map:
+        "on": Open
+        "off": Closed
 
 
 # ── RSS feeds ─────────────────────────────────────────────────────────────────
@@ -241,6 +277,23 @@ public_transit:
       onestop_id: s-dp3wm5yktd-olive~hanley
     - name: Forest Park Station
       onestop_id: s-dp3wk5-forestpark
+
+
+# ── Traffic ───────────────────────────────────────────────────────────────────
+# Requires a free API key from developer.tomtom.com (My Apps → Add API Key).
+# origin/destination/address accept a street address (geocoded automatically)
+# or raw "lat,lon" — either works.
+traffic:
+  api_key: ${TOMTOM_API_KEY}
+  routes:
+    - name: Home to Work
+      origin: 123 Main St, St. Louis, MO
+      destination: 456 Oak Ave, St. Louis, MO
+  incidents:
+    - name: Downtown
+      address: Downtown St. Louis, MO
+      radius_m: 5000        # incident search radius around the address
+      max_incidents: 5
 
 
 # ── Crypto Prices ────────────────────────────────────────────────────────────

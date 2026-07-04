@@ -10,6 +10,8 @@ import tempfile
 
 import yaml
 
+from plugins._abort import AbortBrief
+
 PLUGINS_DIR = 'plugins'
 
 _DEFAULT_PLUGIN_ORDER = [
@@ -129,6 +131,10 @@ def load_plugin(name):
 
 
 def run_plugins(config):
+    """
+    Returns the list of rendered sections, or None if a plugin raised AbortBrief
+    (e.g. a location gate) — callers should treat None as "skip this run".
+    """
     config = filter_disabled_sources(config)
     sections = []
     for name, enabled in resolve_plugin_list(config):
@@ -142,6 +148,9 @@ def run_plugins(config):
             result = plugin.run(config)
             if result:
                 sections.append(result)
+        except AbortBrief as e:
+            print(f'[{name}] aborted brief generation: {e}')
+            return None
         except Exception as e:
             print(f'[{name}] error during run: {e}')
     return sections
@@ -166,6 +175,9 @@ def main():
     args = parse_args()
     config = load_config(args.config)
     sections = run_plugins(config)
+    if sections is None:
+        print('\nBrief generation skipped.')
+        return
     path = resolve_output_path(config, args.output)
     with open(path, 'w') as f:
         f.write('\n'.join(sections))
